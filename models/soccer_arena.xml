@@ -1,0 +1,85 @@
+<mujoco model="robosoccer">
+    <compiler angle="degree" coordinate="local" inertiafromgeom="true"/>
+    <option timestep="0.002" gravity="0 0 -9.81" impratio="1" solver="Newton"/>
+    
+    <default>
+        <joint armature="0.01" damping="0.5"/>
+        <geom conaffinity="1" condim="3" friction="1.5 0.1 0.1" solimp="0.9 0.95 0.001" solref="0.02 1"/>
+    </default>
+    
+    <asset>
+        <texture name="grid" type="2d" builtin="checker" rgb1=".1 .2 .1" rgb2=".2 .3 .2" width="300" height="300"/>
+        <material name="field" texture="grid" texrepeat="5 5" reflectance="0.2"/>
+        <material name="blue" rgba="0.2 0.2 0.8 1"/>
+        <material name="red" rgba="0.8 0.2 0.2 1"/>
+        <material name="ball" rgba="1 1 1 1"/>
+        <material name="goal" rgba="0.8 0.8 0.2 0.3"/>
+        <material name="wall" rgba="0.5 0.5 0.5 1"/>
+    </asset>
+    
+    <worldbody>
+        <!-- Field with friction -->
+        <geom name="floor" type="plane" size="3 2 0.1" material="field" friction="2 0.1 0.1"/>
+        
+        <!-- Solid Walls that ball will bounce off -->
+        <body name="walls">
+            <!-- Top wall -->
+            <geom type="box" pos="0 2 0.2" size="3 0.1 0.2" material="wall"/>
+            <!-- Bottom wall -->
+            <geom type="box" pos="0 -2 0.2" size="3 0.1 0.2" material="wall"/>
+            <!-- Right wall with goal gap -->
+            <geom type="box" pos="3 1.2 0.2" size="0.1 0.8 0.2" material="wall"/>
+            <geom type="box" pos="3 -1.2 0.2" size="0.1 0.8 0.2" material="wall"/>
+            <!-- Left wall with goal gap -->
+            <geom type="box" pos="-3 1.2 0.2" size="0.1 0.8 0.2" material="wall"/>
+            <geom type="box" pos="-3 -1.2 0.2" size="0.1 0.8 0.2" material="wall"/>
+        </body>
+        
+        <!-- Goal zones (visual only, no collision) -->
+        <body name="goal_blue">
+            <geom name="goal_zone_blue" type="box" pos="2.85 0 0.01" size="0.15 0.6 0.01" 
+                  material="goal" contype="0" conaffinity="0"/>
+        </body>
+        <body name="goal_red">
+            <geom name="goal_zone_red" type="box" pos="-2.85 0 0.01" size="0.15 0.6 0.01" 
+                  material="goal" contype="0" conaffinity="0"/>
+        </body>
+        
+        <!-- Robot 1 (Blue Team) with better physics -->
+        <body name="robot1" pos="1 0 0.1">
+            <joint name="robot1_x" type="slide" axis="1 0 0" limited="false" damping="2"/>
+            <joint name="robot1_y" type="slide" axis="0 1 0" limited="false" damping="2"/>
+            <joint name="robot1_rot" type="hinge" axis="0 0 1" limited="false" damping="1"/>
+            <geom name="robot1_body" type="cylinder" size="0.15 0.08" material="blue" mass="2"/>
+            <geom name="robot1_dir" type="box" pos="0.12 0 0" size="0.03 0.02 0.02" material="blue"/>
+        </body>
+        
+        <!-- Robot 2 (Red Team) -->
+        <body name="robot2" pos="-1 0 0.1">
+            <joint name="robot2_x" type="slide" axis="1 0 0" limited="false" damping="2"/>
+            <joint name="robot2_y" type="slide" axis="0 1 0" limited="false" damping="2"/>
+            <joint name="robot2_rot" type="hinge" axis="0 0 1" limited="false" damping="1"/>
+            <geom name="robot2_body" type="cylinder" size="0.15 0.08" material="red" mass="2"/>
+            <geom name="robot2_dir" type="box" pos="0.12 0 0" size="0.03 0.02 0.02" material="red"/>
+        </body>
+        
+        <!-- Ball with better physics -->
+        <body name="ball" pos="0 0 0.05">
+            <joint name="ball_free" type="free" damping="0.1"/>
+            <geom name="ball_geom" type="sphere" size="0.05" material="ball" 
+                  mass="0.05" friction="0.5 0.1 0.1" solimp="0.95 0.95 0.01"/>
+        </body>
+    </worldbody>
+    
+    <actuator>
+        <!-- Robot 1 actuators with better force -->
+        <motor name="robot1_vx" joint="robot1_x" gear="50" ctrllimited="true" ctrlrange="-1 1"/>
+        <motor name="robot1_vy" joint="robot1_y" gear="50" ctrllimited="true" ctrlrange="-1 1"/>
+        <motor name="robot1_vrot" joint="robot1_rot" gear="20" ctrllimited="true" ctrlrange="-1 1"/>
+        
+        <!-- Robot 2 actuators -->
+        <motor name="robot2_vx" joint="robot2_x" gear="50" ctrllimited="true" ctrlrange="-1 1"/>
+        <motor name="robot2_vy" joint="robot2_y" gear="50" ctrllimited="true" ctrlrange="-1 1"/>
+        <motor name="robot2_vrot" joint="robot2_rot" gear="20" ctrllimited="true" ctrlrange="-1 1"/>
+    </actuator>
+</mujoco>
